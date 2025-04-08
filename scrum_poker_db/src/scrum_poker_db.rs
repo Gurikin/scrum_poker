@@ -1,4 +1,6 @@
-use sqlx::{postgres::PgPoolOptions, Pool, Postgres};
+use sqlx::{postgres::PgPoolOptions, Pool, Postgres, Transaction};
+
+use crate::error::DbResult;
 
 pub struct ScrumPokerDb {
     pool: Pool<Postgres>
@@ -17,5 +19,18 @@ impl ScrumPokerDb {
             .await
             .unwrap();
         Self { pool }
+    }
+
+    async fn close_transaction<T>(
+        &self,
+        result: DbResult<T>,
+        tx: Transaction<'_, Postgres>,
+    ) -> DbResult<T> {
+        if result.is_ok() {
+            let _ = tx.commit().await;
+        } else {
+            let _ = tx.rollback().await;
+        }
+        result
     }
 }
