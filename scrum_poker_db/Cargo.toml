@@ -1,0 +1,21 @@
+[package]
+name = "scrum_poker_db"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# log = "0.4.14"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenv = "0.15.0"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+sqlx = { version = "0.8", features = [
+    "runtime-tokio-native-tls",
+    "postgres",
+    "json",
+] }
+serde = { version = "1.0.188", features = ["derive"] }
+serde_json = {version = "1", features = ["raw_value"]}
+uuid = { version = "1.13.1", features = ["v4"] }
+rand = "0.9"

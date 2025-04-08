@@ -1,0 +1,26 @@
+version: '3.5'
+
+services:
+  postgres:
+    container_name: pg_as
+    build: ./db
+    environment:
+      POSTGRES_USER: 'testUser'
+      POSTGRES_PASSWORD: 'testPass'
+      POSTGRES_DB: 'scrum_poker_db'
+    volumes:
+      - ./db/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - pg:/data/postgres
+    ports:
+      - "54322:5432"
+    networks:
+      - pg
+    restart: always
+
+
+networks:
+  pg:
+    driver: bridge
+
+volumes:
+  pg:
