@@ -1,0 +1,3 @@
+pub const ROOM_ID_CONST: &str = "room_id";
+pub const USER_NAME_CONST: &str = "user_name";
+pub const PARTICIPANTS_FIELD_NAME_CONST: &str = "participants";

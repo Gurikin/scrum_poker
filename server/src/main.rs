@@ -1,4 +1,4 @@
-use api::dto::UserDto;
+use api::dto::{RoomDto, UserDto};
 use axum::{
     Json, Router,
     http::{HeaderMap, StatusCode, header},
@@ -7,7 +7,7 @@ use axum::{
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
-use poker::room::{is_room_exists, ROOM_ID_CONST, USER_NAME_CONST};
+use poker::room::is_room_exists;
 use sqlx::{
     Error,
     postgres::{PgConnectOptions, PgPoolOptions},
@@ -62,23 +62,17 @@ async fn create_room(session: SessionPgSession, Json(user): Json<UserDto>) -> im
         return (
             StatusCode::ACCEPTED,
             headers,
-            Json(UserDto::from_option(
-                session.get(ROOM_ID_CONST),
-                session.get(USER_NAME_CONST),
-            )),
+            Json(RoomDto::from_session_data(&session)),
         );
     }
 
     let room_id = Uuid::new_v4();
-    session.set("user_name", user.get_name());
+    session.set("participants", user);
     session.set("room_id", room_id);
     (
         StatusCode::CREATED,
         headers,
-        Json(UserDto::from_option(
-            session.get("user_name"),
-            session.get("room_id"),
-        )),
+        Json(RoomDto::from_session_data(&session)),
     )
 }
 

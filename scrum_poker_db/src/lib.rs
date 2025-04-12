@@ -1,2 +1,2 @@
-pub mod scrum_poker_db;
 pub mod error;
+pub mod scrum_poker_db;
