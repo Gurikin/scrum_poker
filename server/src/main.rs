@@ -1,11 +1,19 @@
-use axum::{Router, routing::get};
+use api::dto::UserDto;
+use axum::{
+    Json, Router,
+    http::{HeaderMap, StatusCode, header},
+    response::IntoResponse,
+    routing::{get, post},
+};
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
+use poker::room::{is_room_exists, ROOM_ID_CONST, USER_NAME_CONST};
 use sqlx::{
     Error,
     postgres::{PgConnectOptions, PgPoolOptions},
 };
 use tokio::net::TcpListener;
+use uuid::Uuid;
 
 #[tokio::main]
 async fn main() {
@@ -30,6 +38,7 @@ async fn main() {
     // build our application with some routes
     let app = Router::new()
         .route("/greet", get(greet))
+        .route("/room", post(create_room))
         .layer(SessionLayer::new(session_store));
 
     let listener = TcpListener::bind("0.0.0.0:3000").await.unwrap();
@@ -43,6 +52,34 @@ async fn greet(session: SessionPgSession) -> String {
     session.set("count", count);
 
     count.to_string()
+}
+
+async fn create_room(session: SessionPgSession, Json(user): Json<UserDto>) -> impl IntoResponse {
+    let mut headers = HeaderMap::new();
+    headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
+
+    if is_room_exists(&session) {
+        return (
+            StatusCode::ACCEPTED,
+            headers,
+            Json(UserDto::from_option(
+                session.get(ROOM_ID_CONST),
+                session.get(USER_NAME_CONST),
+            )),
+        );
+    }
+
+    let room_id = Uuid::new_v4();
+    session.set("user_name", user.get_name());
+    session.set("room_id", room_id);
+    (
+        StatusCode::CREATED,
+        headers,
+        Json(UserDto::from_option(
+            session.get("user_name"),
+            session.get("room_id"),
+        )),
+    )
 }
 
 async fn connect_to_database() -> Result<sqlx::Pool<sqlx::Postgres>, Error> {
