@@ -1,14 +1,17 @@
+use std::collections::HashMap;
+
 use axum_session_sqlx::SessionPgSession;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::consts::{PARTICIPANTS_FIELD_NAME_CONST, ROOM_ID_CONST};
+use crate::consts::{ESTIMATES_FIELD_NAME_CONST, PARTICIPANTS_FIELD_NAME_CONST, ROOM_ID_CONST};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RoomDto {
     room_id: String,
     participants: Vec<UserDto>,
     grade: EstimateGrade,
+    estimates: Option<Estimate>,
 }
 
 impl RoomDto {
@@ -21,6 +24,7 @@ impl RoomDto {
                 .get(PARTICIPANTS_FIELD_NAME_CONST)
                 .expect("Expect at least one participant in session"),
             grade: EstimateGrade::default(),
+            estimates: session.get(ESTIMATES_FIELD_NAME_CONST),
         }
     }
 }
@@ -59,4 +63,10 @@ impl Default for EstimateGrade {
             ],
         }
     }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Estimate {
+    estimates: HashMap<String, f32>,
+    is_shown: bool,
 }
