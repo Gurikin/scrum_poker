@@ -1,25 +1,31 @@
-use api::dto::{RoomDto, UserDto};
+use api::dto::{RoomDto, UserDto}; //, UserEstimateDto};
 use axum::{
     Json, Router,
+    extract::State,
     http::{HeaderMap, StatusCode, header},
     response::IntoResponse,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
-use poker::room::is_room_exists;
+use poker::room::get_room_from_session;
+use scrum_poker_db::scrum_poker_db::ScrumPokerDb;
+use serde::Serialize;
 use sqlx::{
     Error,
     postgres::{PgConnectOptions, PgPoolOptions},
 };
 use tokio::net::TcpListener;
+use tracing::debug;
 use uuid::Uuid;
+
+mod error;
 
 #[tokio::main]
 async fn main() {
     // initialize tracing
     tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::INFO)
+        .with_max_level(tracing::Level::DEBUG)
         .init();
 
     let poll = connect_to_database()
@@ -35,11 +41,17 @@ async fn main() {
         .await
         .unwrap();
 
+    dotenv::from_filename("./scrum_poker_db/.env").unwrap();
+    // build DB state
+    let scrum_poker_db = ScrumPokerDb::new().await;
+
     // build our application with some routes
     let app = Router::new()
         .route("/greet", get(greet))
         .route("/room", post(create_room))
-        .layer(SessionLayer::new(session_store));
+        .route("/room", put(user_estimate))
+        .layer(SessionLayer::new(session_store))
+        .with_state(scrum_poker_db);
 
     let listener = TcpListener::bind("0.0.0.0:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
@@ -54,26 +66,50 @@ async fn greet(session: SessionPgSession) -> String {
     count.to_string()
 }
 
-async fn create_room(session: SessionPgSession, Json(user): Json<UserDto>) -> impl IntoResponse {
-    let mut headers = HeaderMap::new();
-    headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
-
-    if is_room_exists(&session) {
-        return (
-            StatusCode::ACCEPTED,
-            headers,
-            Json(RoomDto::from_session_data(&session)),
-        );
+async fn create_room(
+    State(db): State<ScrumPokerDb>,
+    session: SessionPgSession,
+    Json(user): Json<UserDto>,
+) -> impl IntoResponse {
+    if let Some(room) = get_room_from_session(&session) {
+        debug!("room already exists");
+        return create_response(StatusCode::ACCEPTED, room);
     }
 
     let room_id = Uuid::new_v4();
-    session.set("participants", user);
-    session.set("room_id", room_id);
-    (
-        StatusCode::CREATED,
-        headers,
-        Json(RoomDto::from_session_data(&session)),
-    )
+    let room = RoomDto::new(room_id, vec![user]);
+    debug!("Room was not exists, so create it: {:?}", room);
+    match db.create_room(&room).await {
+        Ok(_) => {
+            session.set("room", room.clone());
+            create_response(StatusCode::CREATED, room)
+        }
+        Err(_) => todo!(),
+    }
+}
+
+async fn user_estimate(
+    session: SessionPgSession,
+    //Json(user_estimate): Json<UserEstimateDto>,
+) -> impl IntoResponse {
+    if let None = get_room_from_session(&session) {
+        return create_response(
+            StatusCode::NOT_FOUND,
+            "{\"error\": \"Room does not exists\"}",
+        );
+    }
+
+    create_response(StatusCode::ACCEPTED, "")
+}
+
+fn create_response<T>(status: StatusCode, body: T) -> impl IntoResponse
+where
+    T: Serialize,
+{
+    let mut headers = HeaderMap::new();
+    headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
+
+    (status, headers, Json(body))
 }
 
 async fn connect_to_database() -> Result<sqlx::Pool<sqlx::Postgres>, Error> {

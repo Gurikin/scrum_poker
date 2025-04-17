@@ -8,10 +8,10 @@ use crate::consts::{ESTIMATES_FIELD_NAME_CONST, PARTICIPANTS_FIELD_NAME_CONST, R
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RoomDto {
-    room_id: String,
+    pub room_id: Uuid,
     participants: Vec<UserDto>,
     grade: EstimateGrade,
-    estimates: Option<Estimate>,
+    estimates: Option<EstimatesDto>,
 }
 
 impl RoomDto {
@@ -19,12 +19,21 @@ impl RoomDto {
         RoomDto {
             room_id: session
                 .get(ROOM_ID_CONST)
-                .unwrap_or(Uuid::new_v4().to_string()),
+                .unwrap_or(Uuid::new_v4()),
             participants: session
                 .get(PARTICIPANTS_FIELD_NAME_CONST)
                 .expect("Expect at least one participant in session"),
             grade: EstimateGrade::default(),
             estimates: session.get(ESTIMATES_FIELD_NAME_CONST),
+        }
+    }
+
+    pub fn new(room_id: Uuid, participants: Vec<UserDto>) -> Self {
+        RoomDto {
+            room_id,
+            participants,
+            grade: EstimateGrade::default(),
+            estimates: None,
         }
     }
 }
@@ -66,7 +75,12 @@ impl Default for EstimateGrade {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Estimate {
+pub struct EstimatesDto {
     estimates: HashMap<String, f32>,
     is_shown: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct UserEstimateDto {
+    estimate: f32,
 }

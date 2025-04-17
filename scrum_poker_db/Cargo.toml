@@ -17,5 +17,6 @@ sqlx = { version = "0.8", features = [
 ] }
 serde = { version = "1.0.188", features = ["derive"] }
 serde_json = {version = "1", features = ["raw_value"]}
-uuid = { version = "1.13.1", features = ["v4"] }
+uuid = { version = "1.16.0", features = ["v4"] }
 rand = "0.9"
+api = {path = "../api"}
