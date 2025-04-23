@@ -1,13 +1,14 @@
-use api::dto::{RoomDto, UserDto}; //, UserEstimateDto};
+use api::dto::{RoomDto, UserDto, UserEstimateDto};
 use axum::{
     Json, Router,
-    extract::State,
+    extract::{Path, State},
     http::{HeaderMap, StatusCode, header},
     response::IntoResponse,
     routing::{get, post, put},
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
+use error::HttpServerError;
 use poker::room::get_room_from_session;
 use scrum_poker_db::scrum_poker_db::ScrumPokerDb;
 use serde::Serialize;
@@ -16,7 +17,7 @@ use sqlx::{
     postgres::{PgConnectOptions, PgPoolOptions},
 };
 use tokio::net::TcpListener;
-use tracing::debug;
+use tracing::{debug, info};
 use uuid::Uuid;
 
 mod error;
@@ -49,7 +50,7 @@ async fn main() {
     let app = Router::new()
         .route("/greet", get(greet))
         .route("/room", post(create_room))
-        .route("/room", put(user_estimate))
+        .route("/room/{room_id}", put(user_estimate))
         .layer(SessionLayer::new(session_store))
         .with_state(scrum_poker_db);
 
@@ -89,17 +90,23 @@ async fn create_room(
 }
 
 async fn user_estimate(
-    session: SessionPgSession,
-    //Json(user_estimate): Json<UserEstimateDto>,
+    State(db): State<ScrumPokerDb>,
+    Path(room_id): Path<Uuid>,
+    Json(user_estimate): Json<UserEstimateDto>,
 ) -> impl IntoResponse {
-    if let None = get_room_from_session(&session) {
-        return create_response(
-            StatusCode::NOT_FOUND,
-            "{\"error\": \"Room does not exists\"}",
-        );
+    match db.get_room_by_id(room_id).await {
+        Ok(mut room) => {
+            let room_dto = &mut room.room_data.0;
+            room_dto.set_estimate(&user_estimate);
+            info!("RoomDto with estimate: {:?}", room_dto);
+            match db.update_room_by_id(room_id, &room.room_data.0).await {
+                Ok(_) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
+                Err(err) => create_response(StatusCode::INTERNAL_SERVER_ERROR, Err(HttpServerError::from(err))),
+            }
+            
+        },
+        Err(err) => create_response(StatusCode::NOT_FOUND, Err(HttpServerError::from(err))),
     }
-
-    create_response(StatusCode::ACCEPTED, "")
 }
 
 fn create_response<T>(status: StatusCode, body: T) -> impl IntoResponse

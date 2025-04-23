@@ -36,7 +36,9 @@ pub enum HttpServerError {
     NotFound(String),
     #[error("Internal server error: {0}")]
     InternalError(String),
-    #[error("User authentication is failed. Please, check that you typed login and password correctly: {0}")]
+    #[error(
+        "User authentication is failed. Please, check that you typed login and password correctly: {0}"
+    )]
     Forbidden(String),
     #[error("User with that login already exists. Try to signin: {0}")]
     UserAlreadyExists(String),

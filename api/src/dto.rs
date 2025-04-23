@@ -1,40 +1,33 @@
-use std::collections::HashMap;
-
-use axum_session_sqlx::SessionPgSession;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use uuid::Uuid;
-
-use crate::consts::{ESTIMATES_FIELD_NAME_CONST, PARTICIPANTS_FIELD_NAME_CONST, ROOM_ID_CONST};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RoomDto {
     pub room_id: Uuid,
     participants: Vec<UserDto>,
     grade: EstimateGrade,
-    estimates: Option<EstimatesDto>,
+    estimates: EstimatesDto,
 }
 
 impl RoomDto {
-    pub fn from_session_data(session: &SessionPgSession) -> Self {
-        RoomDto {
-            room_id: session
-                .get(ROOM_ID_CONST)
-                .unwrap_or(Uuid::new_v4()),
-            participants: session
-                .get(PARTICIPANTS_FIELD_NAME_CONST)
-                .expect("Expect at least one participant in session"),
-            grade: EstimateGrade::default(),
-            estimates: session.get(ESTIMATES_FIELD_NAME_CONST),
-        }
-    }
-
     pub fn new(room_id: Uuid, participants: Vec<UserDto>) -> Self {
+        let estimates = EstimatesDto {
+            estimates: HashMap::new(),
+            is_shown: false,
+        };
         RoomDto {
             room_id,
             participants,
             grade: EstimateGrade::default(),
-            estimates: None,
+            estimates,
         }
+    }
+
+    pub fn set_estimate(&mut self, estimate: &UserEstimateDto) {
+        self.estimates
+            .estimates
+            .insert(estimate.user_name.clone(), estimate.estimate);
     }
 }
 
@@ -76,11 +69,12 @@ impl Default for EstimateGrade {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EstimatesDto {
-    estimates: HashMap<String, f32>,
-    is_shown: bool,
+    pub estimates: HashMap<String, f32>,
+    pub is_shown: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct UserEstimateDto {
+    user_name: String,
     estimate: f32,
 }
