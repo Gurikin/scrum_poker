@@ -1,10 +1,6 @@
 use api::dto::{RoomDto, UserDto, UserEstimateDto};
 use axum::{
-    Json, Router,
-    extract::{Path, State},
-    http::{HeaderMap, StatusCode, header},
-    response::IntoResponse,
-    routing::{get, post, put},
+    extract::{Path, State}, http::{header::{self, ACCESS_CONTROL_ALLOW_ORIGIN}, HeaderMap, HeaderValue, StatusCode}, response::IntoResponse, routing::{get, post, put}, Json, Router
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
@@ -52,9 +48,12 @@ async fn main() {
         .route("/room", post(create_room))
         .route("/room/{room_id}", put(user_estimate))
         .layer(SessionLayer::new(session_store))
+        // .layer(tower_http::cors::CorsLayer::permissive())
+        .layer(tower_http::trace::TraceLayer::new_for_http())
+        .layer(tower_http::cors::CorsLayer::very_permissive())
         .with_state(scrum_poker_db);
 
-    let listener = TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let listener = TcpListener::bind("0.0.0.0:8080").await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
 
@@ -115,6 +114,9 @@ where
 {
     let mut headers = HeaderMap::new();
     headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
+    // headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000".parse().unwrap());
+    // headers.insert(header::ACCESS_CONTROL_ALLOW_CREDENTIALS, "true".parse().unwrap());
+    // headers.insert(header::VARY, "Origin".parse().unwrap());
 
     (status, headers, Json(body))
 }

@@ -1,0 +1,27 @@
+// Colors
+$primary-color: #4eabc0;
+$secondary-color: #32485d;
+$error-color: #65073a;
+$background-color: #fafafa;
+$text-color: #32485dc4;
+
+// Spacing
+$spacing-unit: 8px;
+$spacing-small: $spacing-unit * 2;
+$spacing-medium: $spacing-unit * 4;
+$spacing-large: $spacing-unit * 6;
+
+// Breakpoints
+$breakpoint-mobile: 480px;
+$breakpoint-tablet: 768px;
+$breakpoint-desktop: 1024px;
+
+// Shadows
+$shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+$shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+$shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+
+// Border radius
+$border-radius-sm: 4px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;

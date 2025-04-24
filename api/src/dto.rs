@@ -33,6 +33,7 @@ impl RoomDto {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct UserDto {
+    #[serde(alias = "userName")]
     user_name: String,
 }
 
