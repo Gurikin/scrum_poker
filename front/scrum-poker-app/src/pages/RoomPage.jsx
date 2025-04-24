@@ -15,6 +15,7 @@ const RoomPage = () => {
     const fetchRoomData = async () => {
       try {
         const response = await axios.get(`${process.env.REACT_APP_BACK_HOST_NAME}/room/${roomId}`);
+        console.log('room_data: ', JSON.stringify(response));
         setRoomData(response.data);
       } catch (error) {
         console.error('Error fetching room data:', error);
@@ -38,14 +39,14 @@ const RoomPage = () => {
     <div className="mat-app-background">
       <div className="room-container">
         <h2>Room: {roomId}</h2>
-        
-        <GradeSelect 
-          grades={roomData.grade.grade} 
+
+        <GradeSelect
+          grades={roomData.Ok.grade.grade}
           selectedGrade={selectedGrade}
           onSelect={setSelectedGrade}
         />
-        
-        <ParticipantsList participants={roomData.participants} />
+
+        <ParticipantsList participants={roomData.Ok.participants} />
       </div>
     </div>
   );

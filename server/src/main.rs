@@ -1,6 +1,6 @@
 use api::dto::{RoomDto, UserDto, UserEstimateDto};
 use axum::{
-    extract::{Path, State}, http::{header::{self, ACCESS_CONTROL_ALLOW_ORIGIN}, HeaderMap, HeaderValue, StatusCode}, response::IntoResponse, routing::{get, post, put}, Json, Router
+    extract::{Path, State}, http::{header, HeaderMap, StatusCode}, response::IntoResponse, routing::{get, post, put}, Json, Router
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
@@ -46,6 +46,7 @@ async fn main() {
     let app = Router::new()
         .route("/greet", get(greet))
         .route("/room", post(create_room))
+        .route("/room/{room_id}", get(get_room))
         .route("/room/{room_id}", put(user_estimate))
         .layer(SessionLayer::new(session_store))
         // .layer(tower_http::cors::CorsLayer::permissive())
@@ -88,6 +89,13 @@ async fn create_room(
     }
 }
 
+async fn get_room(State(db): State<ScrumPokerDb>, Path(room_id): Path<Uuid>) -> impl IntoResponse {
+    match db.get_room_by_id(room_id).await {
+        Ok(room) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
+        Err(err) => create_response(StatusCode::NOT_FOUND, Err(HttpServerError::from(err))),
+    }
+}
+
 async fn user_estimate(
     State(db): State<ScrumPokerDb>,
     Path(room_id): Path<Uuid>,
@@ -100,10 +108,12 @@ async fn user_estimate(
             info!("RoomDto with estimate: {:?}", room_dto);
             match db.update_room_by_id(room_id, &room.room_data.0).await {
                 Ok(_) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
-                Err(err) => create_response(StatusCode::INTERNAL_SERVER_ERROR, Err(HttpServerError::from(err))),
+                Err(err) => create_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Err(HttpServerError::from(err)),
+                ),
             }
-            
-        },
+        }
         Err(err) => create_response(StatusCode::NOT_FOUND, Err(HttpServerError::from(err))),
     }
 }
