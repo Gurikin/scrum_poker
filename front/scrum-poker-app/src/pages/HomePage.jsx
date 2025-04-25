@@ -7,9 +7,10 @@ import Spinner from '../components/common/Spinner';
 const HomePage = () => {
   const [showModal, setShowModal] = useState(false);
   const [userName, setUserName] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState('');
 
   useEffect(() => {
+    console.log('i fire once');
     // Send greet request on first load
     greet();
   }, []);
