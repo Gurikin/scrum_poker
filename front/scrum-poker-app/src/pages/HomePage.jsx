@@ -3,6 +3,7 @@ import { greet } from '../api/greetApi';
 import { createRoom } from '../api/roomApi';
 import Modal from '../components/common/Modal';
 import Spinner from '../components/common/Spinner';
+import { useNavigate } from 'react-router-dom';
 
 const HomePage = () => {
   const [showModal, setShowModal] = useState(false);
@@ -15,11 +16,13 @@ const HomePage = () => {
     greet();
   }, []);
 
+  const navigate = useNavigate();
+
   const handleCreateRoom = async () => {
     setIsLoading(true);
     try {
       const roomData = await createRoom(userName);
-      window.location.href = `http://${process.env.REACT_APP_FRONT_HOST_NAME}/room/${roomData.room_id}`;
+      navigate(`/room/${roomData.room_id}`);
     } catch (error) {
       console.error('Error creating room:', error);
       setIsLoading(false);

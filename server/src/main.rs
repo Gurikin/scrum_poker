@@ -1,6 +1,10 @@
 use api::dto::{RoomDto, UserDto, UserEstimateDto};
 use axum::{
-    extract::{Path, State}, http::{header, HeaderMap, StatusCode}, response::IntoResponse, routing::{get, post, put}, Json, Router
+    Json, Router,
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode, header},
+    response::IntoResponse,
+    routing::{get, post, put},
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
@@ -49,7 +53,6 @@ async fn main() {
         .route("/room/{room_id}", get(get_room))
         .route("/room/{room_id}", put(user_estimate))
         .layer(SessionLayer::new(session_store))
-        // .layer(tower_http::cors::CorsLayer::permissive())
         .layer(tower_http::trace::TraceLayer::new_for_http())
         .layer(tower_http::cors::CorsLayer::very_permissive())
         .with_state(scrum_poker_db);
@@ -89,9 +92,14 @@ async fn create_room(
     }
 }
 
-async fn get_room(State(db): State<ScrumPokerDb>, Path(room_id): Path<Uuid>) -> impl IntoResponse {
+async fn get_room(
+    State(db): State<ScrumPokerDb>,
+    session: SessionPgSession,
+    Path(room_id): Path<Uuid>,
+) -> impl IntoResponse {
+    info!("Session: {:?}", session);
     match db.get_room_by_id(room_id).await {
-        Ok(room) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
+        Ok(room) => create_response(StatusCode::OK, Ok(room.room_data.0)),
         Err(err) => create_response(StatusCode::NOT_FOUND, Err(HttpServerError::from(err))),
     }
 }

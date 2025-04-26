@@ -16,11 +16,7 @@ pub struct ScrumPokerDb {
 extern crate dotenv;
 
 impl ScrumPokerDb {
-    pub async fn update_room_by_id(
-        &self,
-        room_id: Uuid,
-        room_data: &RoomDto,
-    ) -> DbResult<()> {
+    pub async fn update_room_by_id(&self, room_id: Uuid, room_data: &RoomDto) -> DbResult<()> {
         let mut tx = self.pool.begin().await?;
         let result = self.update_room_by_id_tx(room_id, room_data, &mut tx).await;
 
@@ -43,7 +39,8 @@ impl ScrumPokerDb {
             "update room set room_data=$1::jsonb where room_id = $2",
             Json(room_data) as _,
             room_id
-        ).execute(&mut **tx)
+        )
+        .execute(&mut **tx)
         .await
         {
             Ok(_) => DbResult::Ok(()),

@@ -8,3 +8,13 @@ export const createRoom = async (userName) => {
     });
     return response.data;
 };
+
+export const getRoom = async (roomId) => {
+    try {
+        const response = await instance.get(`/room/${roomId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching room data:', error);
+        throw error;
+    }
+};

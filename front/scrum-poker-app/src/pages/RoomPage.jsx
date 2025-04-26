@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
+import { getRoom } from '../api/roomApi';
 import ParticipantsList from '../components/room/ParticipantsList';
 import GradeSelect from '../components/room/GradeSelect';
 import Spinner from '../components/common/Spinner';
@@ -14,9 +14,9 @@ const RoomPage = () => {
   useEffect(() => {
     const fetchRoomData = async () => {
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BACK_HOST_NAME}/room/${roomId}`);
+        const response = await getRoom(roomId);
         console.log('room_data: ', JSON.stringify(response));
-        setRoomData(response.data);
+        setRoomData(response);
       } catch (error) {
         console.error('Error fetching room data:', error);
       } finally {
