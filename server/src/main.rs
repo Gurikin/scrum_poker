@@ -1,10 +1,8 @@
 use api::dto::{RoomDto, UserDto, UserEstimateDto};
 use axum::{
-    Json, Router,
-    extract::{Path, State},
-    http::{HeaderMap, StatusCode, header},
-    response::IntoResponse,
-    routing::{get, post, put},
+    extract::{Path, State}, http::{
+        header::{self, AUTHORIZATION, CONTENT_TYPE}, request::Parts as RequestParts, HeaderMap, HeaderValue, Method, StatusCode
+    }, response::IntoResponse, routing::{get, post, put}, Json, Router
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
@@ -17,6 +15,7 @@ use sqlx::{
     postgres::{PgConnectOptions, PgPoolOptions},
 };
 use tokio::net::TcpListener;
+use tower_http::cors::{AllowMethods, AllowOrigin};
 use tracing::{debug, info};
 use uuid::Uuid;
 
@@ -45,6 +44,21 @@ async fn main() {
     dotenv::from_filename("./scrum_poker_db/.env").unwrap();
     // build DB state
     let scrum_poker_db = ScrumPokerDb::new().await;
+    let cors_layer = tower_http::cors::CorsLayer::new()
+        .allow_credentials::<bool>("true".parse().unwrap())
+        .allow_origin(AllowOrigin::predicate(
+            |origin: &HeaderValue, parts: &RequestParts| {
+                parts.headers.contains_key("Origin")
+                    && origin.eq(&HeaderValue::from_static("http://localhost:3000"))
+            },
+        ))
+        .allow_methods(AllowMethods::list([
+            Method::GET,
+            Method::POST,
+            Method::OPTIONS,
+            Method::PUT,
+        ]))
+        .allow_headers([CONTENT_TYPE, AUTHORIZATION]);
 
     // build our application with some routes
     let app = Router::new()
@@ -54,7 +68,7 @@ async fn main() {
         .route("/room/{room_id}", put(user_estimate))
         .layer(SessionLayer::new(session_store))
         .layer(tower_http::trace::TraceLayer::new_for_http())
-        .layer(tower_http::cors::CorsLayer::very_permissive())
+        .layer(cors_layer)
         .with_state(scrum_poker_db);
 
     let listener = TcpListener::bind("0.0.0.0:8080").await.unwrap();
@@ -132,10 +146,6 @@ where
 {
     let mut headers = HeaderMap::new();
     headers.insert(header::CONTENT_TYPE, "application/json".parse().unwrap());
-    // headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000".parse().unwrap());
-    // headers.insert(header::ACCESS_CONTROL_ALLOW_CREDENTIALS, "true".parse().unwrap());
-    // headers.insert(header::VARY, "Origin".parse().unwrap());
-
     (status, headers, Json(body))
 }
 
