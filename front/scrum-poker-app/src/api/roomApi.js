@@ -2,6 +2,21 @@ import instance from './axiosConfig';
 
 const BASE_URL = process.env.REACT_APP_BACK_HOST_NAME;
 
+export const submitEstimate = async (roomId, userName, estimate) => {
+    try {
+        const response = await instance.put(`/room/${roomId}`, {
+            user_name: userName,
+            estimate: Number(estimate) // Преобразуем в число
+        }, {
+            withCredentials: true
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error submitting estimate:', error);
+        throw error;
+    }
+};
+
 export const createRoom = async (userName) => {
     const response = await instance.post(`${BASE_URL}/room`, {
         userName

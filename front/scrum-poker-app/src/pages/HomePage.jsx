@@ -21,6 +21,7 @@ const HomePage = () => {
   const handleCreateRoom = async () => {
     setIsLoading(true);
     try {
+      localStorage.setItem('scrumPokerUserName', userName);
       const roomData = await createRoom(userName);
       navigate(`/room/${roomData.room_id}`);
     } catch (error) {
