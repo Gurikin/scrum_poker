@@ -1,0 +1,30 @@
+.copy-link-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: auto; // Для позиционирования справа
+    transition: all 0.2s;
+
+    &:hover {
+        background-color: #e0e0e0;
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+    flex-wrap: wrap;
+}

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { getRoom, submitEstimate } from '../api/roomApi';
 import GradeSelect from '../components/room/GradeSelect';
 import ParticipantsList from '../components/room/ParticipantsList';
+import CopyRoomLinkButton from '../components/room/CopyRoomLinkButton';
 
 const RoomPage = () => {
   const { roomId } = useParams();
@@ -48,7 +49,10 @@ const RoomPage = () => {
   return (
     <div className="mat-app-background">
       <div className="room-container">
-        <h2>Room: {roomId}</h2>
+        <div className="room-header">
+          <h2>Room: {roomId}</h2>
+          <CopyRoomLinkButton roomId={roomId} />
+        </div>
 
         {error && <div className="error-message">{error}</div>}
 
