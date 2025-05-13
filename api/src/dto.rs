@@ -29,6 +29,10 @@ impl RoomDto {
             .estimates
             .insert(estimate.user_name.clone(), estimate.estimate);
     }
+
+    pub fn add_participant(&mut self, user: &UserDto) {
+        self.participants.push(user.clone());
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

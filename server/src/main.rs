@@ -8,7 +8,7 @@ use axum::{
         request::Parts as RequestParts,
     },
     response::IntoResponse,
-    routing::{get, post, put},
+    routing::{get, patch, post, put},
 };
 use axum_session::{SessionConfig, SessionLayer};
 use axum_session_sqlx::{SessionPgSession, SessionPgSessionStore};
@@ -63,6 +63,7 @@ async fn main() {
             Method::POST,
             Method::OPTIONS,
             Method::PUT,
+            Method::PATCH,
         ]))
         .allow_headers([CONTENT_TYPE, AUTHORIZATION]);
 
@@ -72,6 +73,7 @@ async fn main() {
         .route("/room", post(create_room))
         .route("/room/{room_id}", get(get_room))
         .route("/room/{room_id}", put(user_estimate))
+        .route("/room/{room_id}", patch(add_participant))
         .layer(SessionLayer::new(session_store))
         .layer(tower_http::trace::TraceLayer::new_for_http())
         .layer(cors_layer)
@@ -134,6 +136,28 @@ async fn user_estimate(
             let room_dto = &mut room.room_data.0;
             room_dto.set_estimate(&user_estimate);
             info!("RoomDto with estimate: {:?}", room_dto);
+            match db.update_room_by_id(room_id, &room.room_data.0).await {
+                Ok(_) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
+                Err(err) => create_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Err(HttpServerError::from(err)),
+                ),
+            }
+        }
+        Err(err) => create_response(StatusCode::NOT_FOUND, Err(HttpServerError::from(err))),
+    }
+}
+
+async fn add_participant(
+    State(db): State<ScrumPokerDb>,
+    Path(room_id): Path<Uuid>,
+    Json(user): Json<UserDto>,
+) -> impl IntoResponse {
+    match db.get_room_by_id(room_id).await {
+        Ok(mut room) => {
+            let room_dto = &mut room.room_data.0;
+            room_dto.add_participant(&user);
+            info!("RoomDto: add participant {}", user.get_name());
             match db.update_room_by_id(room_id, &room.room_data.0).await {
                 Ok(_) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
                 Err(err) => create_response(

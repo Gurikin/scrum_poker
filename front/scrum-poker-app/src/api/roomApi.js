@@ -33,3 +33,12 @@ export const getRoom = async (roomId) => {
         throw error;
     }
 };
+
+export const patchRoomParticipant = async (roomId, userName) => {
+    const response = await instance.patch(`/room/${roomId}`, {
+        userName
+    }, {
+        withCredentials: true
+    });
+    return response.data;
+};
