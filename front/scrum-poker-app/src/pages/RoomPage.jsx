@@ -24,12 +24,7 @@ const RoomPage = () => {
 
         // Проверяем, есть ли пользователь в комнате
         const storedName = localStorage.getItem('scrumPokerUserName');
-        // if (isNameTaken) {
-        //   setError('This name is already taken in this room');
-        //   setShowAccessModal(true);
-        //   setIsCheckingAccess(false);
-        //   return;
-        // }
+
         const isParticipant = data?.Ok?.participants.some(
           p => p.user_name === storedName
         );
