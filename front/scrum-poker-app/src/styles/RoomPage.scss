@@ -1,30 +1,74 @@
 .copy-link-button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    background-color: #f0f0f0;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-left: auto; // Для позиционирования справа
-    transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-left: auto; // Для позиционирования справа
+  transition: all 0.2s;
 
-    &:hover {
-        background-color: #e0e0e0;
-    }
+  &:hover {
+    background-color: #e0e0e0;
+  }
 
-    svg {
-        width: 16px;
-        height: 16px;
-    }
+  svg {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .room-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    gap: 15px;
-    flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.estimates-board {
+  margin-top: 30px;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  h3 {
+    margin-top: 0;
+    color: #4eabc0;
+  }
+}
+
+.estimates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.estimate-card {
+  border: 1px solid #eee;
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+
+  .user-name {
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .estimate-value {
+    font-size: 1.2rem;
+    min-height: 30px;
+    transition: all 0.3s ease;
+
+    &.hidden {
+      color: transparent;
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+      transition: none;
+    }
+  }
 }

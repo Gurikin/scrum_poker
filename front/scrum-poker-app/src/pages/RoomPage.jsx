@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { getRoom, submitEstimate } from '../api/roomApi';
+import { getRoom, submitEstimate, submitEstimateIsShown } from '../api/roomApi';
 import GradeSelect from '../components/room/GradeSelect';
 import ParticipantsList from '../components/room/ParticipantsList';
 import CopyRoomLinkButton from '../components/room/CopyRoomLinkButton';
 import RoomAccessModal from '../components/room/RoomAccessModal';
+import EstimatesBoard from '../components/room/EstimatesBoard';
 
 const RoomPage = () => {
   const { roomId } = useParams();
@@ -15,6 +16,8 @@ const RoomPage = () => {
   const [error, setError] = useState(null);
   const [showAccessModal, setShowAccessModal] = useState(false);
   const [isCheckingAccess, setIsCheckingAccess] = useState(true);
+  // ... существующие состояния
+  const [showEstimates, setShowEstimates] = useState(false);
 
   useEffect(() => {
     const checkAccess = async () => {
@@ -57,6 +60,7 @@ const RoomPage = () => {
       try {
         const data = await getRoom(roomId);
         setRoomData(data);
+        setShowEstimates(data?.Ok?.estimates?.is_shown);
 
         // Получаем имя пользователя из localStorage или контекста
         const storedName = localStorage.getItem('scrumPokerUserName') || data?.Ok?.participants[0]?.user_name;
@@ -67,6 +71,10 @@ const RoomPage = () => {
     };
 
     fetchRoomData();
+
+    // Опционально: Подписка на обновления через WebSocket или polling
+    const interval = setInterval(fetchRoomData, 5000);
+    return () => clearInterval(interval);
   }, [roomId]);
 
   const handleSubmitEstimate = async () => {
@@ -89,6 +97,16 @@ const RoomPage = () => {
     return <div className="loading-spinner">Loading...</div>;
   }
 
+  // Функция для обновления состояния на сервере
+  const toggleEstimatesVisibility = async () => {
+    try {
+      await submitEstimateIsShown(roomId, !showEstimates);
+      setShowEstimates(!showEstimates);
+    } catch (err) {
+      console.error('Error updating estimates visibility:', err);
+    }
+  };
+
   return (
     <div className="mat-app-background">
       {showAccessModal ? (
@@ -102,6 +120,12 @@ const RoomPage = () => {
             <h2>Room: {roomId}</h2>
             <CopyRoomLinkButton roomId={roomId} />
           </div>
+          <button
+            onClick={toggleEstimatesVisibility}
+            className="toggle-visibility-button"
+          >
+            {showEstimates ? 'Hide Estimates' : 'Show Estimates'}
+          </button>
 
           {error && <div className="error-message">{error}</div>}
 
@@ -127,6 +151,22 @@ const RoomPage = () => {
             estimates={roomData?.Ok?.estimates?.estimates || {}}
           />
         </div>
+      )}
+      {roomData?.Ok?.estimates && (
+        <EstimatesBoard
+          estimates={roomData?.Ok?.estimates?.estimates || {}}
+          currentUser={userName}
+          isShown={showEstimates}
+        />
+      )}
+
+      {!showEstimates && (
+        <button
+          onClick={() => setShowEstimates(true)}
+          className="show-estimates-button"
+        >
+          Show All Estimates
+        </button>
       )}
     </div>
   );

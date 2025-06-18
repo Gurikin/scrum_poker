@@ -17,6 +17,17 @@ export const submitEstimate = async (roomId, userName, estimate) => {
     }
 };
 
+export const submitEstimateIsShown = async (roomId, isShown) => {
+    try {
+        await instance.patch(`/room/${roomId}/estimates/show`, {
+            estimates: {},
+            is_shown: isShown
+        });
+    } catch (err) {
+        console.error('Error updating estimates visibility:', err);
+    }
+};
+
 export const createRoom = async (userName) => {
     const response = await instance.post(`${BASE_URL}/room`, {
         userName

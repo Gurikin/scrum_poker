@@ -30,6 +30,10 @@ impl RoomDto {
             .insert(estimate.user_name.clone(), estimate.estimate);
     }
 
+    pub fn toggle_is_shown(&mut self, is_shown: bool) {
+        self.estimates.is_shown = is_shown;
+    }
+
     pub fn add_participant(&mut self, user: &UserDto) {
         self.participants.push(user.clone());
     }

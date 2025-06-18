@@ -1,4 +1,4 @@
-use api::dto::{RoomDto, UserDto, UserEstimateDto};
+use api::dto::{EstimatesDto, RoomDto, UserDto, UserEstimateDto};
 use axum::{
     Json, Router,
     extract::{Path, State},
@@ -74,6 +74,7 @@ async fn main() {
         .route("/room/{room_id}", get(get_room))
         .route("/room/{room_id}", put(user_estimate))
         .route("/room/{room_id}", patch(add_participant))
+        .route("/room/{room_id}/estimates/show", patch(toggle_is_shown))
         .layer(SessionLayer::new(session_store))
         .layer(tower_http::trace::TraceLayer::new_for_http())
         .layer(cors_layer)
@@ -158,6 +159,28 @@ async fn add_participant(
             let room_dto = &mut room.room_data.0;
             room_dto.add_participant(&user);
             info!("RoomDto: add participant {}", user.get_name());
+            match db.update_room_by_id(room_id, &room.room_data.0).await {
+                Ok(_) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
+                Err(err) => create_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Err(HttpServerError::from(err)),
+                ),
+            }
+        }
+        Err(err) => create_response(StatusCode::NOT_FOUND, Err(HttpServerError::from(err))),
+    }
+}
+
+async fn toggle_is_shown(
+    State(db): State<ScrumPokerDb>,
+    Path(room_id): Path<Uuid>,
+    Json(estimates): Json<EstimatesDto>,
+) -> impl IntoResponse {
+    match db.get_room_by_id(room_id).await {
+        Ok(mut room) => {
+            let room_dto = &mut room.room_data.0;
+            room_dto.toggle_is_shown(estimates.is_shown);
+            info!("RoomDto: change is_shown to {}", estimates.is_shown);
             match db.update_room_by_id(room_id, &room.room_data.0).await {
                 Ok(_) => create_response(StatusCode::ACCEPTED, Ok(room.room_data.0)),
                 Err(err) => create_response(
