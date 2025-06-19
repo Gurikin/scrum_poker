@@ -1,5 +1,4 @@
 import React from 'react';
-import './Spinner.scss'; // Подключим стили (создадим ниже)
 
 const Spinner = ({ size = 'medium' }) => {
   const sizeClass = `spinner-${size}`;

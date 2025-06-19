@@ -1,0 +1,70 @@
+.grade-select {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    h3 {
+        margin-top: 0;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+}
+
+.grade-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.grade-button {
+    padding: 12px 18px;
+    border: 2px solid #4eabc0;
+    border-radius: 8px;
+    background-color: white;
+    color: #4eabc0;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 50px;
+    text-align: center;
+
+    &:hover {
+        background-color: #f0f9fb;
+        transform: translateY(-2px);
+    }
+
+    &.selected {
+        background-color: #4eabc0;
+        color: white;
+        box-shadow: 0 4px 8px rgba(78, 171, 192, 0.3);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        border-color: #cccccc;
+        color: #cccccc;
+    }
+}
+
+.selected-info {
+    margin-top: 15px;
+    font-style: italic;
+    color: #666;
+}

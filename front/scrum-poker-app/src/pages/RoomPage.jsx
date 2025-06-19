@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getRoom, submitEstimate, submitEstimateIsShown } from '../api/roomApi';
 import GradeSelect from '../components/room/GradeSelect';
-import ParticipantsList from '../components/room/ParticipantsList';
 import CopyRoomLinkButton from '../components/room/CopyRoomLinkButton';
 import RoomAccessModal from '../components/room/RoomAccessModal';
 import EstimatesBoard from '../components/room/EstimatesBoard';
@@ -137,36 +136,25 @@ const RoomPage = () => {
             grades={roomData?.Ok?.grade?.grade || []}
             selectedGrade={selectedGrade}
             onSelect={setSelectedGrade}
+            handleSubmitEstimate={handleSubmitEstimate}
+            isSubmitting={isSubmitting}
           />
-
-          <button
-            onClick={handleSubmitEstimate}
-            disabled={!selectedGrade || isSubmitting}
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit Estimate'}
-          </button>
-
-          <ParticipantsList
-            participants={roomData?.Ok?.participants || []}
-            estimates={roomData?.Ok?.estimates?.estimates || {}}
-          />
+          {roomData?.Ok?.estimates && (
+            <EstimatesBoard
+              estimates={roomData?.Ok?.estimates?.estimates || {}}
+              currentUser={userName}
+              isShown={showEstimates}
+            />
+          )}
+          {!showEstimates && (
+            <button
+              onClick={() => setShowEstimates(true)}
+              className="show-estimates-button"
+            >
+              Show All Estimates
+            </button>
+          )}
         </div>
-      )}
-      {roomData?.Ok?.estimates && (
-        <EstimatesBoard
-          estimates={roomData?.Ok?.estimates?.estimates || {}}
-          currentUser={userName}
-          isShown={showEstimates}
-        />
-      )}
-
-      {!showEstimates && (
-        <button
-          onClick={() => setShowEstimates(true)}
-          className="show-estimates-button"
-        >
-          Show All Estimates
-        </button>
       )}
     </div>
   );

@@ -1,9 +1,10 @@
 import React from 'react';
+import styles from '../../styles/GradeSelect.scss';
 
-const GradeSelect = ({ grades, selectedGrade, onSelect }) => {
+const GradeSelect = ({ grades, selectedGrade, onSelect, handleSubmitEstimate, isSubmitting }) => {
   return (
     <div className="grade-select">
-      <h3>Select Estimate</h3>
+      <h3>Select Your Estimate</h3>
       <div className="grade-buttons">
         {grades.map((grade) => (
           <button
@@ -16,8 +17,17 @@ const GradeSelect = ({ grades, selectedGrade, onSelect }) => {
         ))}
       </div>
       {selectedGrade && (
-        <p className="selected-info">Selected: <strong>{selectedGrade}</strong></p>
+        <p className={styles.selectedInfo}>
+          Selected: <strong>{selectedGrade}</strong>
+        </p>
       )}
+      <button
+        onClick={handleSubmitEstimate}
+        disabled={!selectedGrade || isSubmitting}
+        className="show-estimates-button"
+      >
+        {isSubmitting ? 'Submitting...' : 'Submit Estimate'}
+      </button>
     </div>
   );
 };
