@@ -1,1 +1,1 @@
-docker-compose -f pg.yml up -d
+docker compose -f pg.yml up -d

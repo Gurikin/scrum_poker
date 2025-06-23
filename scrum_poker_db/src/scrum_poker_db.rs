@@ -125,6 +125,10 @@ impl ScrumPokerDb {
             .connect(&conn_str)
             .await
             .unwrap();
+        sqlx::migrate!("./migrations")
+            .run(&pool)
+            .await
+            .expect("Error running DB migrations");
         Self { pool }
     }
 
